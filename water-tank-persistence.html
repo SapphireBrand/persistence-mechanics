@@ -1,0 +1,177 @@
+<section id="pm-water">
+<style>
+#pm-water .settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+#pm-water .plant{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-block:16px}
+#pm-water .reservoir{grid-column:1/-1}
+#pm-water .vessel{height:320px;position:relative;border:2px solid currentColor;border-top:0}
+#pm-water .water{position:absolute;inset:auto 0 0;background:rgba(35,150,221,.66)}
+#pm-water .floor{position:absolute;bottom:20%;width:100%;border-top:3px dotted currentColor}
+#pm-water .margin{position:absolute;right:8%;bottom:20%;width:12px;border:2px solid currentColor;border-left:0}
+#pm-water .flow{border-top:1px solid currentColor;padding-top:5px}
+#pm-water output{font-variant-numeric:tabular-nums}
+#pm-water .cross-section{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:10px}
+#pm-water .limits{position:relative;min-width:0}
+#pm-water .limit{position:absolute;right:5px;transform:translateY(50%);font-size:.8em;z-index:1}
+#pm-water .limit::after{content:" ─"}
+#pm-water .inside{position:absolute;left:28px;padding:2px 5px;background:Canvas;color:CanvasText;font-size:.85em}
+#pm-water .map-label{top:8px;max-width:65%}
+#pm-water .margin-label{bottom:calc(20% + 5px)}
+#pm-water .waterfall{position:absolute;top:0;left:12px;width:9px;background:repeating-linear-gradient(165deg,#147ab5 0 5px,#8bd8ff 5px 10px);border-radius:0 0 7px 7px}
+#pm-water .pump-station{position:absolute;top:0;left:0;width:calc(100% - 8px);font-size:.85em}
+#pm-water .pump-icon{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid currentColor;border-radius:50%;vertical-align:middle}
+#pm-water .pipe{position:absolute;top:42px;left:36px;right:-29px;height:3px;background:currentColor;z-index:1}
+#pm-water .pipe.active{background:#369ad8}
+#pm-water .energy-meter{position:absolute;left:0;bottom:0;font-size:.78em;width:calc(100% - 8px)}
+#pm-water .energy-track{position:relative;height:40px;width:13px;border:1px solid currentColor}
+#pm-water .power-bar{position:absolute;inset:auto 0 0;height:0;background:#bd6900}
+#pm-water .waterfall{top:42px}
+#pm-water .component{box-sizing:border-box;border:1px solid currentColor;padding:5px 7px}
+#pm-water .governor{position:absolute;top:32%;bottom:32%;left:0;right:8px;font-size:.85em}
+#pm-water .inside{max-width:calc(100% - 32px)}
+#pm-water .capacity{display:block;margin-left:57.45%}
+#pm-water .run-summary{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-top:12px}
+#pm-water .cross-section{grid-template-columns:minmax(142px,1fr) minmax(0,1.65fr)}
+#pm-water .capacity{margin-left:38%;border-bottom:0}
+#pm-water .pump-station{height:29%;width:calc(100% - 6px)}
+#pm-water .pump-icon{position:absolute;right:5px;top:28px;box-sizing:border-box}
+#pm-water .pipe{left:auto;width:44px;right:-24px}
+#pm-water .governor,#pm-water .energy-meter{top:31%;bottom:0}
+#pm-water .governor{left:50%;right:6px;padding-inline:3px}
+#pm-water .energy-meter{width:calc(50% - 4px);overflow-wrap:anywhere}
+#pm-water .energy-track{height:62%;width:80%;margin-block:6px}
+#pm-water .settings{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}
+#pm-water .settings .form-label{margin-bottom:0}
+#pm-water .run-actions{display:flex;flex-wrap:wrap;gap:4px}
+#pm-water .required-level{bottom:calc(20% + 5px);max-width:48%;border:0}
+#pm-water .margin-label{left:auto;right:calc(8% + 15px);bottom:calc(20% + 40px);max-width:53%}
+@media(max-width:540px){#pm-water .settings{grid-template-columns:repeat(3,minmax(0,1fr))}#pm-water .run-actions{grid-column:1/-1;justify-content:flex-end}}
+</style>
+<h3>Can a town's water pressure persist?</h3>
+<form>
+<div class="settings">
+<label class="form-label">Pump capacity<input class="form-control" name="pump" type="number" min="0" max="100" required value="10"></label>
+<label class="form-label">Average draw<input class="form-control" name="mean" type="number" min="0" max="100" required value="12"></label>
+<label class="form-label">Draw variation (±)<input class="form-control" name="spread" type="number" min="1" max="100" required value="8"></label>
+<div class="run-actions"><button class="btn btn-primary" type="submit">Run 8-hour sim</button>
+<button class="btn" type="button" data-pause disabled>Pause</button></div>
+</div>
+</form>
+<div class="run-summary"><span><strong data-time>0:00 / 8:00</strong> · <span data-status>Ready to run</span></span><span aria-live="polite"><strong>Estimated persistence probability</strong> · <output data-estimate>Run to estimate from 100 trials</output></span></div>
+<div class="plant" aria-label="Water supply system with six Persistence Mechanics pillars">
+<div class="reservoir">
+<div class="cross-section">
+<div class="limits">
+<div class="component pump-station"><strong>Protocol</strong><br>Pump · Activator <span class="pump-icon" aria-hidden="true">▶</span><br><output data-command>Awaiting run</output><span class="pipe" aria-hidden="true"></span></div>
+<div class="component governor"><strong>Governor</strong>
+<strong class="limit" style="bottom:86.96%">Off - 60</strong>
+<strong class="limit" style="bottom:57.97%">On - 40</strong>
+</div>
+<div class="component energy-meter"><strong>Toll</strong><br><output data-energy>0.0 kWh</output><div class="energy-track" aria-hidden="true"><div class="power-bar"></div></div>Operational Action</div>
+</div>
+<div class="vessel">
+<div class="water" style="height:55%" aria-hidden="true"></div>
+<div class="waterfall" hidden aria-hidden="true"></div>
+<div class="floor" aria-hidden="true"></div><div class="margin" style="height:35%" aria-hidden="true"></div>
+<div class="component inside map-label"><strong>Map · Level sensor</strong><br><output data-map>55.0 m³ measured</output></div>
+<div class="inside required-level">Required water level</div>
+<div class="component inside margin-label"><strong>Margin · <output data-margin>35.0 m³</output></strong></div>
+</div>
+</div>
+</div>
+
+
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('pm-water');
+  const form = root.querySelector('form');
+  const pause = root.querySelector('[data-pause]');
+  const set = (key, value) => { root.querySelector('[data-' + key + ']').textContent = value; };
+  let timer = null;
+  let frames = [];
+  let index = 0;
+  let maxEnergy = 40;
+  function simulate({pump, mean, spread}) {
+    let volume = 55;
+    let active = false;
+    let energy = 0;
+    let failed = volume <= 20 ? 0 : null;
+    const states = [{volume, energy, failed}];
+    for (let i = 0; i < 32; i++) {
+      const measured = volume;
+      if (measured <= 40) active = true;
+      if (measured >= 60) active = false;
+      const draw = Math.max(0, mean + (2 * Math.random() - 1) * spread);
+      const inflow = active ? pump : 0;
+      const end = volume + (inflow - draw) / 4;
+      if (failed === null && end <= 20) {
+        failed = i * 15 + 60 * (volume - 20) / (draw - inflow);
+      }
+      volume = Math.max(0, Math.min(100, end));
+      energy += inflow / 8;
+      states.push({volume, measured, active, draw, inflow, energy, failed});
+    }
+    return states;
+  }
+  function render() {
+    const state = frames[index];
+    const minutes = index * 15;
+    set('time', Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0') + ' / 8:00');
+    root.querySelector('.water').style.height = state.volume + '%';
+    root.querySelector('.margin').style.height = Math.max(0, state.volume - 20) + '%';
+    const waterfall = root.querySelector('.waterfall');
+    const inflow = state.inflow ?? 0;
+    waterfall.hidden = inflow === 0;
+    waterfall.style.height = 'max(0px, calc(' + (100 - state.volume) + '% - 42px))';
+    root.querySelector('.pipe').classList.toggle('active', inflow > 0);
+    root.querySelector('.power-bar').style.height = (maxEnergy ? 100 * state.energy / maxEnergy : 0) + '%';
+    root.querySelector('.margin-label').style.bottom = 'calc(' + Math.max(20, (state.volume + 20) / 2) + '% + 40px)';
+    set('margin', Math.max(0, state.volume - 20).toFixed(1) + ' m³');
+    set('map', state.volume.toFixed(1) + ' m³ measured');
+    set('command', index ? (state.active ? 'ON command' : 'OFF command') : 'Awaiting first interval');
+    set('energy', state.energy.toFixed(1) + ' kWh');
+    set('status', state.failed !== null ? 'Persistence failed at minute ' + state.failed.toFixed(1) : index === 32 ? 'Persisted for eight hours' : 'Pressure maintained so far');
+  }
+  function play() {
+    pause.disabled = false;
+    pause.textContent = 'Pause';
+    timer = setInterval(() => {
+      index++;
+      render();
+      if (index === 32) {
+        clearInterval(timer);
+        timer = null;
+        pause.disabled = true;
+      }
+    }, 550);
+  }
+  pause.addEventListener('click', () => {
+    if (timer === null) {
+      play();
+    } else {
+      clearInterval(timer);
+      timer = null;
+      pause.textContent = 'Resume';
+    }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    clearInterval(timer);
+    const settings = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
+    maxEnergy = settings.pump * 4;
+    frames = simulate(settings);
+    index = 0;
+    let successes = 0;
+    for (let trial = 0; trial < 100; trial++) {
+      if (simulate(settings)[32].failed === null) successes++;
+    }
+    set('estimate', successes + '% (' + successes + ' of 100 trials persisted)');
+
+    render();
+    play();
+  });
+})();
+</script>
+</section>
+
